@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIS 3050 Final Exam Prep — Oracle SQL</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; color: var(--accent); }
+    p.subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .controls {
+      max-width: 800px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+    }
+    button.primary:hover { background: var(--accent-hover); color: white; }
+    .stats {
+      max-width: 800px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .card {
+      max-width: 800px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      align-self: flex-start;
+    }
+    .question {
+      font-size: 1.2rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
+    .answer-box {
+      background: var(--code-bg);
+      border-left: 4px solid var(--success);
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      display: none;
+    }
+    .answer-box.visible { display: block; }
+    .answer-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--success);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    pre.sql {
+      margin: 0;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 1rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    textarea.practice-input {
+      width: 100%;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 80px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rating-btns { display: flex; gap: 8px; }
+    .btn-known { border-color: var(--success); color: var(--success); }
+    .btn-known:hover { background: var(--success); color: #0f172a; }
+    .btn-review { border-color: var(--danger); color: var(--danger); }
+    .btn-review:hover { background: var(--danger); color: white; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CIS 3050 Oracle SQL Study Deck</h1>
+    <p class="subtitle">Oracle Functions • Aggregate Functions • DML/DDL • Pattern Matching</p>
+  </header>
+
+  <div class="controls">
+    <select id="topicFilter">
+      <option value="ALL">All Topics</option>
+      <option value="Oracle SQL Functions">Oracle SQL Functions (Assign 14)</option>
+      <option value="Oracle Aggregate Functions">Oracle Aggregate Functions (Assign 15)</option>
+      <option value="SQL Queries & Pattern Matching">Queries & LIKE (Assign 12 & 13)</option>
+      <option value="DDL, DML & Concepts">DDL, DML & Concepts (Assign 9, 10, 11)</option>
+      <option value="REVIEW">Needs Review Only</option>
+    </select>
+    <button id="shuffleBtn">Shuffle Deck</button>
+    <button id="toggleSqlPad">Toggle SQL Practice Scratchpad</button>
+  </div>
+
+  <div class="stats">
+    <span id="progressText">Card 1 of 1</span>
+    <span id="masteryText">Mastered: 0 | Review: 0</span>
+  </div>
+
+  <div class="card">
+    <div>
+      <span class="badge" id="topicBadge">Topic</span>
+      <div class="question" id="questionText">Loading...</div>
+
+      <textarea id="sqlScratchpad" class="practice-input" placeholder="Type your SQL query or answer here before revealing..." style="display:none;"></textarea>
+
+      <div class="answer-box" id="answerBox">
+        <div class="answer-label">Correct Answer</div>
+        <pre class="sql" id="answerText"></pre>
+      </div>
+    </div>
+
+    <div class="card-actions">
+      <div>
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <button class="primary" id="flipBtn">Show Answer (Space)</button>
+      <div class="rating-btns">
+        <button class="btn-review" id="markReview">Needs Review</button>
+        <button class="btn-known" id="markKnown">Got It ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const flashcards = [
+      // --- ORACLE SQL FUNCTIONS (Assignment 14) ---
+      { topic: "Oracle SQL Functions", q: "Which type of functions accept numeric input and return numeric values?", a: "Numeric functions" },
+      { topic: "Oracle SQL Functions", q: "Which function returns the absolute value of n?", a: "ABS" },
+      { topic: "Oracle SQL Functions", q: "What is the result of:\nSELECT ABS(-131.8) FROM DUAL;", a: "131.8" },
+      { topic: "Oracle SQL Functions", q: "What is the result of:\nSELECT POWER(5,3) FROM DUAL;", a: "125" },
+      { topic: "Oracle SQL Functions", q: "What will this return?\nSELECT INITCAP('I am in CIS-3050 class.') FROM DUAL;", a: "I Am In Cis-3050 Class." },
+      { topic: "Oracle SQL Functions", q: "What will this return?\nselect lower('WORLD') from dual;", a: "world" },
+      { topic: "Oracle SQL Functions", q: "Which function returns the current date and time set for the operating system on which the database resides?", a: "CURRENT_TIMESTAMP" },
+      { topic: "Oracle SQL Functions", q: "What is the result of:\nselect last_day('04/10/2023') from dual;", a: "04/30/2023" },
+      { topic: "Oracle SQL Functions", q: "Which functions determine the greatest and/or least value from a set of values?", a: "General comparison functions (GREATEST, LEAST)" },
+      { topic: "Oracle SQL Functions", q: "Which table has one column, DUMMY, defined as VARCHAR2(1), and contains one row with a value X?", a: "DUAL" },
+      { topic: "Oracle SQL Functions", q: "What will this return?\nSELECT LENGTH('my car') FROM DUAL;", a: "6" },
+      { topic: "Oracle SQL Functions", q: "What will this return?\nSELECT GREATEST(10, 14, 29, 70) FROM DUAL;", a: "70" },
+      { topic: "Oracle SQL Functions", q: "What will this return?\nSELECT LEAST(10, 14, 29, 70) FROM DUAL;", a: "10" },
+      { topic: "Oracle SQL Functions", q: "Which functions return number values and can take as their argument any character datatype?", a: "Character functions (e.g., LENGTH, INSTR)" },
+
+      // --- ORACLE AGGREGATE FUNCTIONS (Assignment 15) ---
+      { topic: "Oracle Aggregate Functions", q: "Write a query to return the total number of departments and the total number of distinct zip codes from dept_susan.", a: "SELECT COUNT(depno), COUNT(DISTINCT(zip)) FROM dept_susan;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query to return the department number and total amount of salary paid to all employees in each department (emp_susan).", a: "SELECT depno, SUM(salary) FROM emp_susan GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query to return the average of the maximum salaries of all departments with alias 'avg_max_sal' (emp_susan).", a: "SELECT AVG(MAX(salary)) avg_max_sal FROM emp_susan GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query to return both the minimum and maximum salary of all employees in emp_susan.", a: "SELECT MIN(salary), MAX(salary) FROM emp_susan;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query that returns each department's number along with the total number of employees in that department who earn less than $40,000.", a: "SELECT depno, COUNT(*) FROM emp_susan WHERE salary < 40000 GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query that returns each department's number and average salary, sorted by department number.", a: "SELECT depno, AVG(salary) AS average_salary FROM emp_susan GROUP BY depno ORDER BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a SQL query that returns the average salary of employees in each department, rounded to two decimal places.", a: "SELECT depno, ROUND(AVG(salary), 2) FROM emp_susan GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a SQL query that calculates the average of the minimum salaries across all departments, rounded to two decimal points.", a: "SELECT ROUND(AVG(MIN(salary)), 2) FROM emp_susan GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query returning department numbers and total students in departments 20 or 50, sorted by department number (stud_susan).", a: "SELECT depno, COUNT(*) FROM stud_susan WHERE depno IN (20, 50) GROUP BY depno ORDER BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "Write a query returning department numbers and total students whose names start with 'J' in each department (stud_susan).", a: "SELECT depno, COUNT(*) FROM stud_susan WHERE stud_name LIKE 'J%' GROUP BY depno;" },
+      { topic: "Oracle Aggregate Functions", q: "True or False: The DISTINCT clause ignores NULL values.", a: "True (Statement 'DISTINCT doesn't ignore NULL values' is False)" },
+      { topic: "Oracle Aggregate Functions", q: "True or False: Aggregate functions can be nested, and processing starts from the inner aggregate function.", a: "True" },
+      { topic: "Oracle Aggregate Functions", q: "True or False: You can use both a single-row SQL function (like ROUND) and an aggregate function in a nested aggregate query.", a: "True" },
+      { topic: "Oracle Aggregate Functions", q: "Which clauses can appear with aggregate functions in SELECT statements?", a: "GROUP BY and ORDER BY" },
+
+      // --- SQL QUERIES & PATTERN MATCHING (Assignments 12 & 13) ---
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to return the name and zip from student if stud_id is not 110.", a: "SELECT stud_name, zip FROM student WHERE stud_id <> 110;" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to change zip to 91007 and remove phone for student id 203 (save permanently).", a: "UPDATE student SET zip = 91007, phone = ' ' WHERE stud_id = 203;\nCOMMIT;" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to return all records from suppliers where supplier name contains a null value.", a: "SELECT * FROM suppliers WHERE sup_name IS NULL;" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to show IDs and emails of all students in stud_susan except June and Marty.", a: "SELECT stud_id, stud_email FROM stud_susan WHERE stud_name NOT IN ('June', 'Marty');" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to set blank (null) employee email addresses in emp_susan to 'update later'.", a: "UPDATE emp_susan SET emp_email = 'update later' WHERE emp_email IS NULL;\nCOMMIT;" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to find employee names whose name contains 'o' in the second position (emp).", a: "SELECT emp_name FROM emp WHERE emp_name LIKE '_o%';" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to find the salary of employees whose name contains 'r' as the second-to-last character (emp).", a: "SELECT emp_salary FROM emp WHERE emp_name LIKE '%r_';" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to show students whose name starts with 'S' and has 'n' as the second-to-last character (stud_susan).", a: "SELECT * FROM stud_susan WHERE stud_name LIKE 'S%n_';" },
+      { topic: "SQL Queries & Pattern Matching", q: "Write a query to see salary and job of employees whose name has 'a' in the second position and ends with 'n'.", a: "SELECT emp_salary, emp_job FROM emp WHERE emp_name LIKE '_a%n';" },
+
+      // --- DDL, DML & CONCEPTS (Assignments 9, 10, 11) ---
+      { topic: "DDL, DML & Concepts", q: "Fix the syntax error:\nALTER TABLE stud_susan ADD COLUMN stud_dob NUMBER(4);", a: "ALTER TABLE stud_susan ADD stud_dob DATE;\n(Do not use the COLUMN keyword when adding a column in Oracle)" },
+      { topic: "DDL, DML & Concepts", q: "Fix the syntax error:\nALTER TABLE dept_susan DROP dep_phone;", a: "ALTER TABLE dept_susan DROP COLUMN dep_phone;\n(The COLUMN keyword is required when dropping a single column)" },
+      { topic: "DDL, DML & Concepts", q: "Write a query to increase the length of stud_email in table student to 50.", a: "ALTER TABLE student MODIFY stud_email VARCHAR2(50);" },
+      { topic: "DDL, DML & Concepts", q: "How do you check column names and data types in table student?", a: "DESCRIBE student;\n-- or --\nDESC student;" },
+      { topic: "DDL, DML & Concepts", q: "Which command deletes all data inside a table, but keeps the table structure itself?", a: "TRUNCATE (Note: DROP removes the table object; DELETE is DML and can filter rows)" },
+      { topic: "DDL, DML & Concepts", q: "Which special character CANNOT be part of an Oracle table name: $, -, _, or #?", a: "- (Dash)" },
+      { topic: "DDL, DML & Concepts", q: "What is the maximum size of VARCHAR2 in Oracle, and what is the default size of CHAR?", a: "VARCHAR2 max = 4000 bytes; CHAR default size = 1" },
+      { topic: "DDL, DML & Concepts", q: "Which clause is always the LAST clause in a SQL SELECT query?", a: "ORDER BY (Default sort order is ASC)" },
+      { topic: "DDL, DML & Concepts", q: "Which SQL command cannot use a WHERE clause: SELECT, INSERT, UPDATE, or DELETE?", a: "INSERT" }
+    ];
+
+    let filtered = [...flashcards];
+    let currentIndex = 0;
+    let statusMap = JSON.parse(localStorage.getItem("cis3050_status") || "{}");
+
+    const topicFilter = document.getElementById("topicFilter");
+    const topicBadge = document.getElementById("topicBadge");
+    const questionText = document.getElementById("questionText");
+    const answerBox = document.getElementById("answerBox");
+    const answerText = document.getElementById("answerText");
+    const progressText = document.getElementById("progressText");
+    const masteryText = document.getElementById("masteryText");
+    const scratchpad = document.getElementById("sqlScratchpad");
+
+    function updateStats() {
+      const vals = Object.values(statusMap);
+      const known = vals.filter(v => v === "known").length;
+      const review = vals.filter(v => v === "review").length;
+      masteryText.textContent = `Mastered: ${known} | Needs Review: ${review}`;
+    }
+
+    function applyFilter() {
+      const val = topicFilter.value;
+      if (val === "ALL") {
+        filtered = [...flashcards];
+      } else if (val === "REVIEW") {
+        filtered = flashcards.filter(c => statusMap[c.q] === "review");
+        if (filtered.length === 0) {
+          alert("No cards marked for review yet!");
+          topicFilter.value = "ALL";
+          filtered = [...flashcards];
+        }
+      } else {
+        filtered = flashcards.filter(c => c.topic === val);
+      }
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function renderCard() {
+      const card = filtered[currentIndex];
+      topicBadge.textContent = card.topic;
+      questionText.textContent = card.q;
+      answerText.textContent = card.a;
+      answerBox.classList.remove("visible");
+      scratchpad.value = "";
+      progressText.textContent = `Card ${currentIndex + 1} of ${filtered.length}`;
+      updateStats();
+    }
+
+    document.getElementById("flipBtn").addEventListener("click", () => {
+      answerBox.classList.toggle("visible");
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % filtered.length;
+      renderCard();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + filtered.length) % filtered.length;
+      renderCard();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    });
+
+    document.getElementById("toggleSqlPad").addEventListener("click", () => {
+      scratchpad.style.display = scratchpad.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("markKnown").addEventListener("click", () => {
+      statusMap[filtered[currentIndex].q] = "known";
+      localStorage.setItem("cis3050_status", JSON.stringify(statusMap));
+      currentIndex = (currentIndex + 1) % filtered.length;
+      renderCard();
+    });
+
+    document.getElementById("markReview").addEventListener("click", () => {
+      statusMap[filtered[currentIndex].q] = "review";
+      localStorage.setItem("cis3050_status", JSON.stringify(statusMap));
+      currentIndex = (currentIndex + 1) % filtered.length;
+      renderCard();
+    });
+
+    topicFilter.addEventListener("change", applyFilter);
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === scratchpad) return;
+      if (e.code === "Space") { e.preventDefault(); answerBox.classList.toggle("visible"); }
+      if (e.code === "ArrowRight") { currentIndex = (currentIndex + 1) % filtered.length; renderCard(); }
+      if (e.code === "ArrowLeft") { currentIndex = (currentIndex - 1 + filtered.length) % filtered.length; renderCard(); }
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
